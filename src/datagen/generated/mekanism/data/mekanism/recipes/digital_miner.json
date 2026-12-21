@@ -4,11 +4,8 @@
     "A": {
       "tag": "mekanism:alloys/atomic"
     },
-    "C": {
-      "tag": "forge:circuits/basic"
-    },
-    "R": {
-      "tag": "forge:circuits/elite"
+    "U": {
+      "tag": "forge:circuits/ultimate"
     },
     "S": {
       "item": "mekanism:logistical_sorter"
@@ -16,14 +13,17 @@
     "T": {
       "item": "mekanism:energy_tablet"
     },
+    "B": {
+      "tag": "forge:storage_blocks/refined_obsidian"
+    },
     "X": {
       "item": "mekanism:steel_casing"
     }
   },
   "pattern": [
-    "ACA",
-    "SRS",
-    "TXT"
+    "AUA",
+    "STS",
+    "BXB"
   ],
   "result": {
     "item": "mekanism:digital_miner"

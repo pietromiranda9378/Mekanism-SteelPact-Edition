@@ -42,6 +42,7 @@ import mekanism.common.network.to_client.PacketRadiationData;
 import mekanism.common.registries.MekanismDamageTypes;
 import mekanism.common.registries.MekanismParticleTypes;
 import mekanism.common.registries.MekanismSounds;
+import mekanism.common.steelpact.HbmRadiationBridge;
 import mekanism.common.util.CapabilityUtils;
 import mekanism.common.util.EnumUtils;
 import mekanism.common.util.MekanismUtils;
@@ -134,8 +135,9 @@ public class RadiationManager implements IRadiationManager {
 
     @Override
     public boolean isRadiationEnabled() {
-        //Get the default value for cases when we may call this early such as via chemical attributes
-        return MekanismConfig.general.radiationEnabled.getOrDefault();
+        // SteelPact: Mekanism's standalone radiation tick/damage/overlay is disabled;
+        // radiation emission is forwarded directly to HBM's unified radiation system.
+        return false;
     }
 
     private void markDirty() {
@@ -203,7 +205,7 @@ public class RadiationManager implements IRadiationManager {
 
     @Override
     public double getRadiationLevel(Coord4D coord) {
-        return getRadiationLevelAndMaxMagnitude(coord).level();
+        return Math.max(BASELINE, HbmRadiationBridge.getChunkRadiationSv(coord.dimension, coord.getPos()));
     }
 
     public LevelAndMaxMagnitude getRadiationLevelAndMaxMagnitude(Entity player) {
@@ -228,29 +230,12 @@ public class RadiationManager implements IRadiationManager {
 
     @Override
     public void radiate(Coord4D coord, double magnitude) {
-        if (!isRadiationEnabled()) {
-            return;
-        }
-        Map<Coord4D, RadiationSource> radiationSourceMap = radiationTable.row(new Chunk3D(coord));
-        RadiationSource src = radiationSourceMap.get(coord);
-        if (src == null) {
-            radiationSourceMap.put(coord, new RadiationSource(coord, magnitude));
-        } else {
-            src.radiate(magnitude);
-        }
-        markDirty();
-        //Update radiation levels immediately
-        updateClientRadiationForAll(coord.dimension);
+        HbmRadiationBridge.addChunkRadiation(coord.dimension, coord.getPos(), magnitude);
     }
 
     @Override
     public void radiate(LivingEntity entity, double magnitude) {
-        if (!isRadiationEnabled()) {
-            return;
-        }
-        if (!(entity instanceof Player player) || MekanismUtils.isPlayingMode(player)) {
-            entity.getCapability(Capabilities.RADIATION_ENTITY).ifPresent(c -> c.radiate(magnitude * (1 - Math.min(1, getRadiationResistance(entity)))));
-        }
+        HbmRadiationBridge.contaminateEntity(entity, magnitude);
     }
 
     @Override
@@ -273,9 +258,7 @@ public class RadiationManager implements IRadiationManager {
 
     @Override
     public boolean dumpRadiation(Coord4D coord, GasStack stack) {
-        //Note: We only attempt to dump and mark that we did if radiation is enabled in order to allow persisting radioactive
-        // substances when radiation is disabled
-        if (isRadiationEnabled() && !stack.isEmpty()) {
+        if (!stack.isEmpty()) {
             double radioactivity = stack.mapAttributeToDouble(Radiation.class, (stored, attribute) -> stored.getAmount() * attribute.getRadioactivity());
             if (radioactivity > 0) {
                 radiate(coord, radioactivity);

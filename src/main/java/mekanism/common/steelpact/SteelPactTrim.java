@@ -47,7 +47,11 @@ public final class SteelPactTrim {
         "qio_drive_hyper_dense",
         "qio_drive_time_dilating",
         "qio_drive_supermassive",
-        // Sci-fi weapons/gear/misc
+        // Sci-fi weapons/gear/misc (hazmat replaced by HBM unified radiation/hazmat)
+        "hazmat_mask",
+        "hazmat_gown",
+        "hazmat_pants",
+        "hazmat_boots",
         "electric_bow",
         "flamethrower",
         "robit",

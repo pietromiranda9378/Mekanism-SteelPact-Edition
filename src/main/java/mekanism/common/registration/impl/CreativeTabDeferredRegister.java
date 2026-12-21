@@ -8,6 +8,7 @@ import mekanism.api.text.ILangEntry;
 import mekanism.client.SpecialColors;
 import mekanism.common.block.BlockBounding;
 import mekanism.common.registration.WrappedDeferredRegister;
+import mekanism.common.steelpact.SteelPactTrim;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.ItemLike;
@@ -63,6 +64,9 @@ public class CreativeTabDeferredRegister extends WrappedDeferredRegister<Creativ
     }
 
     public static void addToDisplay(CreativeModeTab.Output output, ItemLike itemLike) {
+        if (SteelPactTrim.isHidden(itemLike)) {
+            return;
+        }
         if (itemLike.asItem() instanceof ICustomCreativeTabContents contents) {
             if (contents.addDefault()) {
                 output.accept(itemLike);

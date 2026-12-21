@@ -8,13 +8,13 @@
       "tag": "forge:circuits/basic"
     },
     "R": {
-      "item": "mekanism:robit"
+      "tag": "forge:circuits/elite"
     },
     "S": {
       "item": "mekanism:logistical_sorter"
     },
     "T": {
-      "item": "mekanism:teleportation_core"
+      "item": "mekanism:energy_tablet"
     },
     "X": {
       "item": "mekanism:steel_casing"
